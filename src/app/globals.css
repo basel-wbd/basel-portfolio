@@ -3,22 +3,14 @@
 @tailwind utilities;
 
 :root {
-  /* --font-sans is injected by next/font in layout.tsx */
-  --bg: #ffffff;
-  --bg-subtle: #f6f7f9;
-  --border: #e4e7ec;
-  --text: #0f172a;
-  --text-muted: #5b6474;
-  --accent: #1d4ed8;
-}
-
-.dark {
-  --bg: #0b0d12;
-  --bg-subtle: #141821;
-  --border: #242a36;
-  --text: #eef1f6;
-  --text-muted: #9aa3b2;
-  --accent: #7ea2ff;
+  /* --font-sans / --font-display are injected by next/font in layout.tsx */
+  color-scheme: dark;
+  --bg: #070707;
+  --bg-subtle: #101010;
+  --border: #232323;
+  --text: #ebebe8;
+  --text-muted: #b1aea8;
+  --accent: #c9ccd3;
 }
 
 html {
@@ -29,11 +21,14 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-feature-settings: "cv11", "ss01";
-  -webkit-font-smoothing: antialiased;
+  font-weight: 400;
+  font-synthesis: none;
+  /* Subpixel/default smoothing: grayscale smoothing thins light text on black. */
   text-rendering: optimizeLegibility;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
+
+/* Avoid one-word last lines in running text and subtitles */
+p, li, dd { text-wrap: pretty; }
 
 /* Scroll offset for fixed nav */
 section[id] {
@@ -43,10 +38,6 @@ section[id] {
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
 }
 
 /* Custom scrollbar */
@@ -57,20 +48,153 @@ section[id] {
 
 /* Selection */
 ::selection { background: var(--accent); color: var(--bg); }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+::placeholder { color: var(--text-muted); }
 
-/* Utility: animate on scroll (JS adds .is-visible) */
+/* Scroll reveal: content is visible by default; JS arms it (see ScrollReveal) */
 .reveal {
-  opacity: 0;
-  transform: translateY(32px);
   transition:
-    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.reveal.is-visible {
-  opacity: 1;
-  transform: none;
+.reveal.is-armed:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transition: opacity 0.4s ease; }
+  .reveal.is-armed:not(.is-visible) { transform: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; }
+/* Rendered markdown bodies (content/<section>/*.md) */
+.item-body { font-size: 1rem; line-height: 1.65; }
+.item-body > * + * { margin-top: 0.75rem; }
+.item-body h4 {
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-top: 1.5rem;
 }
+.item-body h4:first-child { margin-top: 0; }
+.item-body ul { list-style: none; padding: 0; }
+.item-body ul > li + li { margin-top: 0.625rem; }
+.item-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.item-body strong { font-weight: 600; }
+
+/* Hero entrance: one authored moment, staggered per block */
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-fade { from { opacity: 0; } to { opacity: 1; } }
+.hero-in {
+  opacity: 0;
+  animation: hero-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-in { animation-name: hero-fade; animation-duration: 0.5s; }
+}
+
+/* Chapters: registration marks at the top corners, like a printed proof */
+.chapter::before,
+.chapter::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(var(--text-muted), var(--text-muted)) center / 1px 100% no-repeat,
+    linear-gradient(var(--text-muted), var(--text-muted)) center / 100% 1px no-repeat;
+}
+.chapter::before { left: 0; }
+.chapter::after { right: 0; }
+
+/* Prologue: the sentence pinned while its beats light in turn */
+.prologue { padding: 6rem 0; }
+.prologue-pin { display: flex; align-items: center; }
+.prologue[data-live="true"] { height: 320svh; padding: 0; }
+.prologue[data-live="true"] .prologue-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.prologue[data-live="true"] .beat { opacity: 0.42; transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.prologue[data-live="true"] .beat[data-lit="true"] { opacity: 1; }
+
+/* Marquee: slow ticker of focus areas */
+.marquee-band { overflow: hidden; }
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+.marquee-item {
+  flex: none;
+  padding-right: 3rem;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+}
+.marquee-item::after { content: "/"; padding-left: 3rem; color: var(--border); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { position: relative; }
+.marquee:hover .marquee-track,
+.marquee[data-paused="true"] .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .marquee-toggle { display: none; }
+}
+
+/* Index menu: full-screen chapter list */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--bg);
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.4s;
+}
+.menu[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu, .menu[data-open="true"] { transition-duration: 0.01ms; }
+}
+
+/* Texture: embossed dots and curves, lit from the upper left (public/texture.webp) */
+.texture {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.texture-art {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -120px;
+  height: calc(100% + 240px);
+  background: url("/texture.webp") center / cover no-repeat;
+  opacity: 0.8; /* keeps small text above 4.5:1 over the brightest highlights */
+  transform: translate3d(0, var(--tex-y, 0px), 0);
+  will-change: transform;
+}
+/* Near the cursor the relief catches more light */
+.texture-lit {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(circle 320px at var(--mx, -9999px) var(--my, -9999px), #000, transparent);
+  mask-image: radial-gradient(circle 320px at var(--mx, -9999px) var(--my, -9999px), #000, transparent);
+}
+.texture-lit .texture-art { mix-blend-mode: plus-lighter; opacity: 0.3; }
+/* Page content sits above the texture */
+main, footer { position: relative; z-index: 1; }

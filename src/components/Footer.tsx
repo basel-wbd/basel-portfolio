@@ -1,10 +1,10 @@
 import { Container } from "@/components/ui/Container";
-import { meta } from "../../content/siteData";
+import { meta } from "../../content/site";
 
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="border-t border-[var(--border)] py-8">
+    <footer className="border-t border-[var(--border)] py-10">
       <Container className="flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-[var(--text-muted)]">
         <span>
           © {year} {meta.name}

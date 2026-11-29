@@ -1,49 +1,51 @@
 import { ArrowUpRight } from "lucide-react";
-import { meta, contact } from "../../../content/siteData";
+import { SectionShell } from "@/components/ui/SectionShell";
+import { meta, contact } from "../../../content/site";
 
 const linkClass =
-  "group inline-flex items-center gap-1 text-sm font-medium hover:text-[var(--accent)] transition-colors";
+  "group inline-flex items-center min-h-11 gap-1 text-sm underline underline-offset-[6px] decoration-[var(--text-muted)] hover:decoration-[var(--accent)] hover:text-[var(--accent)] transition-colors";
 
-export function Contact() {
+const Arrow = () => (
+  <ArrowUpRight
+    size={14}
+    strokeWidth={1.5}
+    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+  />
+);
+
+export function Contact({ offset = false }: { offset?: boolean }) {
   return (
-    <section id="contact" className="border-t border-[var(--border)] pt-16 md:pt-24">
-      <span className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--accent)] mb-4 block">
-        Contact
-      </span>
-      <h2 className="text-4xl md:text-6xl font-semibold tracking-tight mb-6">
-        {contact.heading}
-      </h2>
-      <p className="text-lg text-[var(--text-muted)] leading-relaxed max-w-xl mb-10">
-        {contact.body}
-      </p>
+    <SectionShell id="contact" title={contact.heading} offset={offset}>
+      <div className="md:ml-[25%]">
+        <p className="text-lg text-[var(--text-muted)] leading-relaxed max-w-[52ch] mb-10">
+          {contact.body}
+        </p>
 
-      <a
-        href={`mailto:${meta.email}`}
-        className="inline-block text-2xl md:text-4xl font-medium tracking-tight underline decoration-[var(--border)] decoration-2 underline-offset-8 hover:decoration-[var(--accent)] transition-colors mb-12 break-all"
-      >
-        {meta.email}
-      </a>
+        <a
+          href={`mailto:${meta.email}`}
+          className="inline-block font-light text-[1.75rem] sm:text-5xl tracking-tight underline underline-offset-[10px] decoration-[var(--text-muted)] hover:decoration-[var(--accent)] transition-colors mb-12 break-all"
+        >
+          {meta.email}
+        </a>
 
-      <div className="flex flex-wrap gap-x-8 gap-y-4">
-        {meta.linkedin && (
-          <a href={meta.linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>
-            LinkedIn
-            <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </a>
-        )}
-        {meta.github && (
-          <a href={meta.github} target="_blank" rel="noopener noreferrer" className={linkClass}>
-            GitHub
-            <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </a>
-        )}
-        {meta.resumePdfPath && (
-          <a href={meta.resumePdfPath} download className={linkClass}>
-            Download CV
-            <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </a>
-        )}
+        <div className="flex flex-wrap gap-x-8">
+          {meta.linkedin && (
+            <a href={meta.linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              LinkedIn <Arrow />
+            </a>
+          )}
+          {meta.github && (
+            <a href={meta.github} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              GitHub <Arrow />
+            </a>
+          )}
+          {meta.resumePdfPath && (
+            <a href={meta.resumePdfPath} download className={linkClass}>
+              Download CV <Arrow />
+            </a>
+          )}
+        </div>
       </div>
-    </section>
+    </SectionShell>
   );
 }

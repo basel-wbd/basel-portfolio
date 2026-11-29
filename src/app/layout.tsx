@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Hanken_Grotesk, Italiana } from "next/font/google";
 import "./globals.css";
-import { Providers } from "@/components/Providers";
-import { meta } from "../../content/siteData";
+import { meta } from "../../content/site";
 import { Analytics } from "@vercel/analytics/react";
+import { Texture } from "@/components/story/Texture";
 
-const inter = Inter({
+const sans = Hanken_Grotesk({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const display = Italiana({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -43,9 +50,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
       <body>
-        <Providers>{children}</Providers>
+        <Texture />
+        {children}
         <Analytics />
       </body>
     </html>

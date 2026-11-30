@@ -169,32 +169,29 @@ section[id] {
   .menu, .menu[data-open="true"] { transition-duration: 0.01ms; }
 }
 
-/* Texture: embossed dots and curves, lit from the upper left (public/texture.webp) */
+/* Texture: faint ASCII Renaissance engraving, drawn on a canvas (see Texture.tsx) */
 .texture {
   position: fixed;
   inset: 0;
   z-index: 0;
-  overflow: hidden;
   pointer-events: none;
 }
-.texture-art {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -120px;
-  height: calc(100% + 240px);
-  background: url("/texture.webp") center / cover no-repeat;
-  opacity: 0.8; /* keeps small text above 4.5:1 over the brightest highlights */
-  transform: translate3d(0, var(--tex-y, 0px), 0);
-  will-change: transform;
+.texture canvas { display: block; width: 100%; height: 100%; }
+/* Links grow slightly under a real pointer; touch has no hover */
+@media (hover: hover) and (pointer: fine) {
+  a[href] {
+    transition:
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.2s ease,
+      text-decoration-color 0.2s ease;
+  }
+  a[href]:hover { transform: scale(1.05); }
+  /* inline links need a box to scale */
+  .item-body a, .prologue a { display: inline-block; transform-origin: left center; }
+  .menu-link { transform-origin: left center; }
 }
-/* Near the cursor the relief catches more light */
-.texture-lit {
-  position: absolute;
-  inset: 0;
-  -webkit-mask-image: radial-gradient(circle 320px at var(--mx, -9999px) var(--my, -9999px), #000, transparent);
-  mask-image: radial-gradient(circle 320px at var(--mx, -9999px) var(--my, -9999px), #000, transparent);
+@media (prefers-reduced-motion: reduce) {
+  a[href]:hover { transform: none; }
 }
-.texture-lit .texture-art { mix-blend-mode: plus-lighter; opacity: 0.3; }
 /* Page content sits above the texture */
 main, footer { position: relative; z-index: 1; }

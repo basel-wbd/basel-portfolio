@@ -28,7 +28,7 @@ export const hero = {
 		{ text: "winning case competitions,", href: "#engineering" },
 		{ text: "and shipping work for paying clients.", href: "#web" },
 	] as { text: string; href?: string }[],
-	proof: ["CGPA 3.79", "Dean's List", "SAT 1550"],
+	proof: ["CGPA 3.79", "Dean's List"],
 	facts: [
 		{ label: "Focus", value: "Operations research · Quantitative finance · Systems engineering · Consulting" },
 		{ label: "Currently", value: "Finance Director, RIT Dubai Student Government" },
@@ -52,7 +52,6 @@ export const education = {
 	facts: [
 		{ label: "CGPA", value: "3.79 / 4.0" },
 		{ label: "Dean's List", value: "2025 – present" },
-		{ label: "SAT", value: "1550" },
 		{ label: "A-Levels", value: "3 A grades" },
 		{ label: "High school GPA", value: "4.0" },
 	],
